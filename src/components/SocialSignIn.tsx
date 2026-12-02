@@ -6,10 +6,19 @@ import { Button } from "@/components/ui/button";
 import { authReturnKey, safeAuthReturn } from "@/lib/auth-return";
 import appleLogo from "@/assets/apple-sign-in-white.svg";
 
+// Social sign-in is brokered only on Lovable-hosted domains; other hosts (e.g. a Vercel deployment) hand off to the published app.
+const SOCIAL_AUTH_HOST = "https://egar-sudan1.lovable.app";
+const supportsSocialAuth = (host: string) =>
+  host === "localhost" || host === "127.0.0.1" || host.endsWith(".lovable.app") || host.endsWith(".lovableproject.com");
+
 export default function SocialSignIn({ destination }: { destination?: unknown }) {
   const [pending, setPending] = useState<"google" | "apple" | null>(null);
   const signIn = async (provider: "google" | "apple") => {
     if (pending) return;
+    if (!supportsSocialAuth(window.location.hostname)) {
+      window.location.assign(`${SOCIAL_AUTH_HOST}/login`);
+      return;
+    }
     setPending(provider);
     try {
       sessionStorage.setItem(authReturnKey, safeAuthReturn(destination));
