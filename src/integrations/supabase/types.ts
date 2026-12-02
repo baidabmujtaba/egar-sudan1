@@ -33,6 +33,7 @@ export type Database = {
           user_id: string
           video_url: string | null
         }
+        ComputedFields: never
         Insert: {
           available_spots?: number
           beds_per_room?: number
@@ -78,6 +79,7 @@ export type Database = {
           id: string
           image_url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dormitory_id: string
@@ -113,6 +115,7 @@ export type Database = {
           payment_required: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account_name?: string
           account_number?: string
@@ -148,6 +151,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name: string
@@ -183,6 +187,7 @@ export type Database = {
           user_id: string
           video_url: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           currency?: string
@@ -224,6 +229,7 @@ export type Database = {
           image_url: string
           property_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -261,6 +267,7 @@ export type Database = {
           user_id: string
           video_url: string | null
         }
+        ComputedFields: never
         Insert: {
           available_spots: number
           created_at?: string
@@ -298,6 +305,7 @@ export type Database = {
           image_url: string
           shared_housing_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -334,7 +342,7 @@ export type Database = {
         }[]
       }
       get_listing_payment_instructions: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           account_name: string
           account_number: string
