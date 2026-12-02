@@ -102,6 +102,37 @@ export type Database = {
           },
         ]
       }
+      owner_profiles: {
+        Row: {
+          bio: string | null
+          created_at: string
+          profile_image: string | null
+          updated_at: string
+          user_id: string
+          verified: boolean
+          verified_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          bio?: string | null
+          created_at?: string
+          profile_image?: string | null
+          updated_at?: string
+          user_id: string
+          verified?: boolean
+          verified_at?: string | null
+        }
+        Update: {
+          bio?: string | null
+          created_at?: string
+          profile_image?: string | null
+          updated_at?: string
+          user_id?: string
+          verified?: boolean
+          verified_at?: string | null
+        }
+        Relationships: []
+      }
       payment_settings: {
         Row: {
           account_name: string
@@ -112,8 +143,12 @@ export type Database = {
           id: string
           instructions: string | null
           listing_price: number
+          payment_details_visible: boolean
+          payment_enabled: boolean
+          payment_methods: string
           payment_required: boolean
           updated_at: string
+          updated_by: string | null
         }
         ComputedFields: never
         Insert: {
@@ -125,8 +160,12 @@ export type Database = {
           id?: string
           instructions?: string | null
           listing_price?: number
+          payment_details_visible?: boolean
+          payment_enabled?: boolean
+          payment_methods?: string
           payment_required?: boolean
           updated_at?: string
+          updated_by?: string | null
         }
         Update: {
           account_name?: string
@@ -137,8 +176,12 @@ export type Database = {
           id?: string
           instructions?: string | null
           listing_price?: number
+          payment_details_visible?: boolean
+          payment_enabled?: boolean
+          payment_methods?: string
           payment_required?: boolean
           updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -172,11 +215,20 @@ export type Database = {
       }
       properties: {
         Row: {
+          area_sqm: number | null
+          bathrooms: number | null
+          bedrooms: number | null
           created_at: string
           currency: string
           description: string | null
+          floor_number: number | null
+          formatted_address: string | null
           id: string
+          kitchens: number | null
+          latitude: number | null
+          living_rooms: number | null
           location: string
+          longitude: number | null
           payment_receipt_url: string | null
           phone_number: string
           price: number
@@ -189,11 +241,20 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          area_sqm?: number | null
+          bathrooms?: number | null
+          bedrooms?: number | null
           created_at?: string
           currency?: string
           description?: string | null
+          floor_number?: number | null
+          formatted_address?: string | null
           id?: string
+          kitchens?: number | null
+          latitude?: number | null
+          living_rooms?: number | null
           location: string
+          longitude?: number | null
           payment_receipt_url?: string | null
           phone_number: string
           price: number
@@ -205,11 +266,20 @@ export type Database = {
           video_url?: string | null
         }
         Update: {
+          area_sqm?: number | null
+          bathrooms?: number | null
+          bedrooms?: number | null
           created_at?: string
           currency?: string
           description?: string | null
+          floor_number?: number | null
+          formatted_address?: string | null
           id?: string
+          kitchens?: number | null
+          latitude?: number | null
+          living_rooms?: number | null
           location?: string
+          longitude?: number | null
           payment_receipt_url?: string | null
           phone_number?: string
           price?: number
@@ -245,6 +315,96 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "property_images_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      property_reviews: {
+        Row: {
+          accuracy_rating: number
+          cleanliness_rating: number
+          comment: string | null
+          communication_rating: number
+          created_at: string
+          id: string
+          location_rating: number
+          property_id: string
+          rating: number
+          reviewer_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accuracy_rating: number
+          cleanliness_rating: number
+          comment?: string | null
+          communication_rating: number
+          created_at?: string
+          id?: string
+          location_rating: number
+          property_id: string
+          rating: number
+          reviewer_id: string
+          updated_at?: string
+        }
+        Update: {
+          accuracy_rating?: number
+          cleanliness_rating?: number
+          comment?: string | null
+          communication_rating?: number
+          created_at?: string
+          id?: string
+          location_rating?: number
+          property_id?: string
+          rating?: number
+          reviewer_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_reviews_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rental_confirmations: {
+        Row: {
+          created_at: string
+          id: string
+          owner_id: string
+          property_id: string
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          owner_id: string
+          property_id: string
+          status?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          owner_id?: string
+          property_id?: string
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rental_confirmations_property_id_fkey"
             columns: ["property_id"]
             isOneToOne: false
             referencedRelation: "properties"
@@ -350,7 +510,41 @@ export type Database = {
           currency: string
           instructions: string
           listing_price: number
+          payment_details_visible: boolean
+          payment_enabled: boolean
+          payment_methods: string
           payment_required: boolean
+        }[]
+      }
+      get_owner_public_profile: {
+        Args: { _user_id: string }
+        Returns: {
+          average_rating: number
+          bio: string
+          full_name: string
+          listings_count: number
+          member_since: string
+          profile_image: string
+          reviews_count: number
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+          verified: boolean
+        }[]
+      }
+      get_property_reviews: {
+        Args: { _property_id: string }
+        Returns: {
+          accuracy_rating: number
+          cleanliness_rating: number
+          comment: string
+          communication_rating: number
+          created_at: string
+          id: string
+          location_rating: number
+          rating: number
+          reviewer_id: string
+          reviewer_image: string
+          reviewer_name: string
         }[]
       }
       has_role: {
