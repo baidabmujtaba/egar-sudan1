@@ -21,6 +21,9 @@ type Settings = {
   currency: string;
   instructions: string | null;
   payment_required: boolean;
+  payment_enabled: boolean;
+  payment_details_visible: boolean;
+  payment_methods: string;
 };
 
 type Props = {
@@ -45,6 +48,7 @@ export default function AdminPayments({ properties, onApprove, onReject }: Props
 
   const save = async () => {
     if (!settings) return;
+    if (!Number.isFinite(Number(settings.listing_price)) || Number(settings.listing_price) < 0) return toast.error("أدخل مبلغاً صحيحاً");
     setSaving(true);
     const { error } = await supabase
       .from("payment_settings")
@@ -56,6 +60,9 @@ export default function AdminPayments({ properties, onApprove, onReject }: Props
         currency: settings.currency,
         instructions: settings.instructions,
         payment_required: settings.payment_required,
+        payment_enabled: settings.payment_enabled,
+        payment_details_visible: settings.payment_details_visible,
+        payment_methods: settings.payment_methods,
       })
       .eq("id", settings.id);
     setSaving(false);
@@ -78,6 +85,9 @@ export default function AdminPayments({ properties, onApprove, onReject }: Props
             <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin" /></div>
           ) : (
             <>
+              <div className="flex items-center justify-between rounded-lg border p-3"><label htmlFor="payment-enabled">تفعيل تفاصيل الدفع</label><Switch id="payment-enabled" checked={settings.payment_enabled} onCheckedChange={v => setSettings({...settings,payment_enabled:v})}/></div>
+              <div className="flex items-center justify-between rounded-lg border p-3"><label htmlFor="payment-visible">إظهار التفاصيل في إضافة عقار</label><Switch id="payment-visible" checked={settings.payment_details_visible} onCheckedChange={v => setSettings({...settings,payment_details_visible:v})}/></div>
+              <div><label className="mb-1 block text-sm">طرق الدفع</label><Input value={settings.payment_methods} onChange={e => setSettings({...settings,payment_methods:e.target.value})}/></div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="block text-sm font-medium mb-1">طريقة/اسم البنك</label>

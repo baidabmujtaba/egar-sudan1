@@ -12,6 +12,8 @@ import { Check, Trash2, Eye, Pencil, Users, Home, Building2, UserCheck, Download
 import { useNavigate } from "react-router-dom";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import { thumb } from "@/lib/image";
+import AdminOwnerVerification from "@/components/property/AdminOwnerVerification";
+import RentalConfirmations from "@/components/property/RentalConfirmations";
 import AdminPayments from "@/components/AdminPayments";
 import AdminNotifications from "@/components/AdminNotifications";
 
@@ -203,6 +205,8 @@ export default function Admin() {
             <TabsTrigger value="shared" className="flex-1">السكن المشترك</TabsTrigger>
             <TabsTrigger value="dorms" className="flex-1">الداخليات</TabsTrigger>
             <TabsTrigger value="users" className="flex-1">المستخدمين</TabsTrigger>
+            <TabsTrigger value="owners" className="flex-1">توثيق الملاك</TabsTrigger>
+            <TabsTrigger value="rentals" className="flex-1">معاملات الإيجار</TabsTrigger>
             <TabsTrigger value="payments" className="flex-1">المدفوعات</TabsTrigger>
 
           </TabsList>
@@ -343,6 +347,8 @@ export default function Admin() {
             ))}
           </TabsContent>
 
+          <TabsContent value="owners" className="mt-4"><AdminOwnerVerification users={users}/></TabsContent>
+          <TabsContent value="rentals" className="mt-4"><RentalConfirmations admin/></TabsContent>
           <TabsContent value="payments" className="mt-4">
             <AdminPayments properties={properties} onApprove={approveProperty} onReject={deleteProperty} />
           </TabsContent>

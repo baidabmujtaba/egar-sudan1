@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { specificationColumns } from "@/lib/property-features";
 import type { Listing } from "@/lib/discovery";
 
 // Explicit public columns avoid requesting protected contact or payment data.
@@ -8,7 +9,7 @@ async function properties(): Promise<Listing[]> {
   const rows: Listing[] = [];
   for (let from = 0; ; from += 100) {
     const { data, error } = await supabase.from("properties")
-      .select(`${common},property_type,currency,rental_period,property_images(image_url)`)
+      .select(`${common},${specificationColumns},property_type,currency,rental_period,property_images(image_url)`)
       .eq("status", "approved").order("created_at", { ascending: false }).order("id").range(from, from + 99);
     if (error) throw error;
     const page = (data || []) as unknown as (Listing & { property_images: { image_url: string }[] })[];

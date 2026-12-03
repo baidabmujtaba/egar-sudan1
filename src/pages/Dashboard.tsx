@@ -5,6 +5,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import OwnerProfileEditor from "@/components/property/OwnerProfileEditor";
+import RentalConfirmations from "@/components/property/RentalConfirmations";
 import Navbar from "@/components/Navbar";
 import { toast } from "sonner";
 import { Trash2, Pencil } from "lucide-react";
@@ -58,6 +60,8 @@ export default function Dashboard() {
       <Navbar />
       <div className="container py-8 space-y-8">
         <h1 className="text-2xl font-bold">لوحتي</h1>
+        <OwnerProfileEditor />
+        <RentalConfirmations />
         {loading ? <div className="text-center py-10 text-muted-foreground">جاري التحميل...</div> : (
           <>
             <Card>

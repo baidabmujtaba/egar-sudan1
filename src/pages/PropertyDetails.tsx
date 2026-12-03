@@ -3,6 +3,11 @@ import { useParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import OwnerProfile from "@/components/property/OwnerProfile";
+import PropertyReviews from "@/components/property/PropertyReviews";
+import PropertySpecifications from "@/components/property/PropertySpecifications";
+import PropertyMap from "@/components/property/PropertyMap";
+import { specificationColumns } from "@/lib/property-features";
 import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -23,7 +28,7 @@ export default function PropertyDetails() {
   useEffect(() => { setActiveImage(0); setGallery(false); window.scrollTo(0,0); }, [id]);
   const { data: property, isLoading, isError, refetch } = useQuery({ queryKey: ["property-detail", id, user?.id], enabled: Boolean(id) && !authLoading, queryFn: async () => {
     if (!id) return null;
-    let query = supabase.from("properties").select("id,title,price,location,description,phone_number,property_type,currency,rental_period,video_url,property_images(image_url)").eq("id", id);
+    let query = supabase.from("properties").select(`id,title,price,location,description,phone_number,property_type,currency,rental_period,video_url,user_id,${specificationColumns},latitude,longitude,formatted_address,property_images(image_url)`).eq("id", id);
     if (!user) query = query.eq("status", "approved");
     const { data, error } = await query.maybeSingle();
     if (error) throw error;
@@ -51,8 +56,12 @@ export default function PropertyDetails() {
     </div>}
     {media.length > 1 && <div className="scrollbar-none mt-3 flex gap-2 overflow-x-auto">{media.map((image,i) => <Button variant="outline" key={image.url} onClick={() => setActiveImage(i)} aria-label={`وسائط العقار ${i+1}`} aria-pressed={i === activeImage} className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg p-0 ${activeImage === i ? "border-2 border-primary" : "border-transparent"}`}>{image.type === "video" ? <Video /> : <ListingImage src={image.url} alt="" />}</Button>)}</div>}
     <div className="grid gap-8 pt-7 md:grid-cols-[minmax(0,1fr)_340px] md:gap-12"><div className="min-w-0"><span className="text-sm font-semibold text-primary">{property.property_type}</span><h1 className="mt-2 text-2xl font-bold leading-relaxed md:text-3xl">{property.title}</h1><p className="mt-3 flex items-start gap-2 text-sm leading-6 text-muted-foreground"><MapPin className="mt-1 h-4 w-4 shrink-0" />{property.location}</p>
+      <section className="border-t mt-6 py-6"><h2 className="mb-4 text-lg font-bold">مواصفات العقار</h2><PropertySpecifications value={property} /></section>
       {advertiser && <div className="mt-6 border-y py-5"><h2 className="mb-3 text-base font-bold">المعلن</h2><AdvertiserTag {...advertiser} className="!max-w-md !rounded-none !bg-transparent !px-0 !ring-0" /></div>}
       {property.description && <section className="py-6"><h2 className="mb-3 text-lg font-bold">عن العقار</h2><p className="whitespace-pre-line text-sm leading-8 text-muted-foreground">{property.description}</p></section>}
+      <PropertyMap value={{latitude:property.latitude,longitude:property.longitude,formatted_address:property.formatted_address || ""}} location={property.location} />
+      <OwnerProfile ownerId={property.user_id} contact={cleanPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(waMessage)}` : ""} onContact={() => window.__lovableEvents?.track?.("project.advertiser_contact_clicked", {channel:"whatsapp",source:"details",listing_kind:"property",viewer_role:user ? profile?.role || "unknown" : "visitor"})} />
+      <PropertyReviews propertyId={property.id} ownerId={property.user_id} />
       <div className="border-t pt-5"><h2 className="mb-3 font-bold">الدعم</h2><div className="flex flex-wrap gap-2"><Button asChild variant="ghost" size="sm"><a href={`tel:+${SUPPORT_PHONE}`}><Headphones />اتصال بالدعم</a></Button><Button asChild variant="ghost" size="sm"><a href={`https://wa.me/${SUPPORT_PHONE}`} target="_blank" rel="noopener noreferrer"><MessageCircle />واتساب الدعم</a></Button></div></div>
     </div><aside className="self-start rounded-2xl border bg-card p-6 shadow-sm md:sticky md:top-6"><p className="text-2xl font-bold">{property.price.toLocaleString()} <span className="text-base">{currencyLabel(property.currency)}</span></p><p className="mt-1 text-sm text-muted-foreground">/ {periodLabel(property.rental_period)}</p><div className="mt-6 space-y-3">{cleanPhone ? <>
       <Button asChild className="h-12 w-full rounded-xl"><a href={`tel:${cleanPhone}`} onClick={() => {

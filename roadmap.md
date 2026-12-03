@@ -28,3 +28,9 @@
 - [x] Add a fixed, prominent add-property action on public browsing pages, retaining sign-in for listing submission.
 - [x] Open approved listing details and advertiser contact to signed-out visitors while protecting unapproved listings and payment/profile data.
 - [x] Update contact analytics and verify public browsing, contact, permissions and the add-property entry flow on mobile/desktop; 49 tests passed, anonymous write/receipt access was denied and unapproved rows were hidden.
+## Platform enhancements
+- [ ] Admin payment visibility and live settings.
+- [ ] Stored specifications, form/card/details rendering.
+- [ ] Secure Maps search/pin selection and saved coordinates.
+- [ ] Owner profile editing, admin verification, confirmed-rental reviews.
+- [ ] Permission tests and mobile/desktop acceptance verification.

@@ -7,6 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import SpecificationInputs from "@/components/property/SpecificationInputs";
+import PropertyMap, { type MapLocation } from "@/components/property/PropertyMap";
+import { paymentIsVisible, receiptIsRequired, specificationPayload } from "@/lib/property-features";
 import ImageUpload from "@/components/ImageUpload";
 import Navbar from "@/components/Navbar";
 import { toast } from "sonner";
@@ -27,6 +30,8 @@ export default function AddProperty() {
   useEffect(() => {
     return () => { if (videoPreview) URL.revokeObjectURL(videoPreview); };
   }, [videoPreview]);
+  const [specs, setSpecs] = useState<Record<string,string>>({});
+  const [mapLocation, setMapLocation] = useState<MapLocation>({latitude:null,longitude:null,formatted_address:""});
   const [pay, setPay] = useState<any | null>(null);
   useEffect(() => {
     setPay(null);
@@ -63,12 +68,13 @@ export default function AddProperty() {
     if (images.length < 5 && !video) {
       return toast.error("يجب رفع 5 صور على الأقل أو فيديو واحد للعقار");
     }
-    if (pay?.payment_required !== false && !receipt) {
+    if (receiptIsRequired(pay) && !receipt) {
       return toast.error("يجب إرفاق صورة إشعار الدفع");
     }
 
     setLoading(true);
     try {
+      const specifications = specificationPayload(specs);
       let videoUrl: string | null = null;
       if (video) {
         if (video.size > 50 * 1024 * 1024) {
@@ -82,6 +88,8 @@ export default function AddProperty() {
       const { data: property, error } = await supabase
         .from("properties")
         .insert({
+          ...specifications,
+          ...mapLocation,
           title: form.title,
           price: Number(form.price),
           location: form.location,
@@ -184,14 +192,16 @@ export default function AddProperty() {
                 <label className="block text-sm font-medium mb-1">الوصف</label>
                 <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} />
               </div>
+              <SpecificationInputs value={specs} onChange={setSpecs} />
+              <PropertyMap editable value={mapLocation} location={form.location} onChange={setMapLocation} />
               <ImageUpload files={images} onChange={setImages} maxFiles={10} />
               <p className="text-xs text-muted-foreground -mt-2">
                 الحد الأدنى: 5 صور أو فيديو واحد على الأقل
               </p>
-              <div className="rounded-lg border-2 border-primary/30 bg-primary/5 p-4 space-y-3">
+              {paymentIsVisible(pay) && <div className="rounded-lg border-2 border-primary/30 bg-primary/5 p-4 space-y-3">
                 <div className="flex items-center gap-2 text-primary font-semibold">
                   <Landmark className="h-5 w-5" />
-                  <span>الدفع عبر {pay?.bank_name || "بنك الخرطوم (بنكك)"}</span>
+                  <span>{pay?.payment_methods} — {pay?.bank_name || "بنك الخرطوم (بنكك)"}</span>
                 </div>
                 <div className="text-sm space-y-1">
                   <div className="flex justify-between gap-2">
@@ -247,7 +257,7 @@ export default function AddProperty() {
                     </label>
                   )}
                 </div>
-              </div>
+              </div>}
               <div className="space-y-2">
                 <label className="block text-sm font-medium">فيديو للعقار (اختياري - حتى 50 ميجا)</label>
                 {video ? (

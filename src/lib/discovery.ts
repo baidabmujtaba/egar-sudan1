@@ -1,5 +1,6 @@
 export type ListingKind = "property" | "shared" | "dormitory";
-export interface Listing {
+import type { Specifications } from "./property-features";
+export interface Listing extends Specifications {
   id: string;
   kind: ListingKind;
   title: string;
