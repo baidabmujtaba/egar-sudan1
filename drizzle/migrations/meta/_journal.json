@@ -36,6 +36,13 @@
       "when": 1796365694452,
       "tag": "0004_review_guards_and_rating_summary",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796365828976,
+      "tag": "0005_restrict_visitor_writes_new_tables",
+      "breakpoints": true
     }
   ]
 }

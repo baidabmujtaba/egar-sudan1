@@ -29,8 +29,9 @@
 - [x] Open approved listing details and advertiser contact to signed-out visitors while protecting unapproved listings and payment/profile data.
 - [x] Update contact analytics and verify public browsing, contact, permissions and the add-property entry flow on mobile/desktop; 49 tests passed, anonymous write/receipt access was denied and unapproved rows were hidden.
 ## Platform enhancements
-- [ ] Admin payment visibility and live settings.
-- [ ] Stored specifications, form/card/details rendering.
-- [ ] Secure Maps search/pin selection and saved coordinates.
-- [ ] Owner profile editing, admin verification, confirmed-rental reviews.
-- [ ] Permission tests and mobile/desktop acceptance verification.
+- [x] Admin payment visibility and live settings.
+- [x] Stored specifications, form/card/details rendering.
+- [x] Secure Maps search/pin selection and saved coordinates.
+- [x] Owner profile editing, admin verification, confirmed-rental reviews.
+- [x] Permission tests and visitor mobile/desktop checks (61 tests).
+- [ ] Verify live map rendering/address search and signed-in tenant/owner/admin flows on the published site: needs real accounts and an authorized origin.
