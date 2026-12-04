@@ -45,6 +45,9 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 vi.mock("@/hooks/use-discovery", () => ({ useDiscovery: () => ({ data: [] }) }));
+vi.mock("@/components/property/OwnerProfile", () => ({ default: () => null }));
+vi.mock("@/components/property/PropertyReviews", () => ({ default: () => null }));
+vi.mock("@/components/property/PropertyMap", () => ({ default: () => null }));
 vi.mock("@/components/Navbar", () => ({ default: () => null }));
 vi.mock("@/components/FavoriteButton", () => ({ default: () => null }));
 vi.mock("@/components/ListingImage", () => ({ default: () => null }));

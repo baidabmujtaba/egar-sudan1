@@ -7,7 +7,6 @@ import OwnerProfile from "@/components/property/OwnerProfile";
 import PropertyReviews from "@/components/property/PropertyReviews";
 import PropertySpecifications from "@/components/property/PropertySpecifications";
 import PropertyMap from "@/components/property/PropertyMap";
-import { specificationColumns } from "@/lib/property-features";
 import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -28,7 +27,7 @@ export default function PropertyDetails() {
   useEffect(() => { setActiveImage(0); setGallery(false); window.scrollTo(0,0); }, [id]);
   const { data: property, isLoading, isError, refetch } = useQuery({ queryKey: ["property-detail", id, user?.id], enabled: Boolean(id) && !authLoading, queryFn: async () => {
     if (!id) return null;
-    let query = supabase.from("properties").select(`id,title,price,location,description,phone_number,property_type,currency,rental_period,video_url,user_id,${specificationColumns},latitude,longitude,formatted_address,property_images(image_url)`).eq("id", id);
+    let query = supabase.from("properties").select("id,title,price,location,description,phone_number,property_type,currency,rental_period,video_url,user_id,bedrooms,bathrooms,living_rooms,kitchens,area_sqm,floor_number,latitude,longitude,formatted_address,property_images(image_url)").eq("id", id);
     if (!user) query = query.eq("status", "approved");
     const { data, error } = await query.maybeSingle();
     if (error) throw error;

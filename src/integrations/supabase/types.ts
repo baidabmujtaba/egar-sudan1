@@ -531,6 +531,17 @@ export type Database = {
           verified: boolean
         }[]
       }
+      get_property_rating_summary: {
+        Args: { _property_id: string }
+        Returns: {
+          accuracy: number
+          average_rating: number
+          cleanliness: number
+          communication: number
+          location: number
+          review_count: number
+        }[]
+      }
       get_property_reviews: {
         Args: { _property_id: string }
         Returns: {

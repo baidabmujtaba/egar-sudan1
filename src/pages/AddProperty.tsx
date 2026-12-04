@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Navigate, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -32,17 +33,17 @@ export default function AddProperty() {
   }, [videoPreview]);
   const [specs, setSpecs] = useState<Record<string,string>>({});
   const [mapLocation, setMapLocation] = useState<MapLocation>({latitude:null,longitude:null,formatted_address:""});
-  const [pay, setPay] = useState<any | null>(null);
-  useEffect(() => {
-    setPay(null);
-    if (authLoading || !user?.id) return;
-
-    let active = true;
-    supabase.rpc("get_listing_payment_instructions").maybeSingle().then(({ data }) => {
-      if (active) setPay(data);
-    });
-    return () => { active = false; };
-  }, [authLoading, user?.id]);
+  const { data: pay = null } = useQuery({
+    queryKey: ["listing-payment-instructions", user?.id],
+    enabled: !authLoading && Boolean(user?.id),
+    refetchInterval: 15000,
+    refetchOnWindowFocus: true,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_listing_payment_instructions").maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
   const [form, setForm] = useState({
     title: "", price: "", location: "", description: "", phone_number: "", property_type: "شقة", currency: "SDG", rental_period: "شهري",
   });
@@ -226,7 +227,7 @@ export default function AddProperty() {
                 </p>
                 <div className="space-y-2">
                   <label className="block text-sm font-medium">
-                    صورة إشعار الدفع {pay?.payment_required === false ? "(اختياري)" : "*"}
+                    صورة إشعار الدفع {receiptIsRequired(pay) ? "*" : "(اختياري)"}
                   </label>
 
                   {receipt ? (

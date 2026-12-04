@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { z } from 'npm:zod@3';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 Deno.serve(async req => {
   const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
@@ -10,8 +11,9 @@ Deno.serve(async req => {
     const client=createClient(Deno.env.get('SUPABASE_URL') || '',Deno.env.get('SUPABASE_ANON_KEY') || '');
     const {data,error}=await client.auth.getUser(auth.slice(7));
     if(error || !data.user)return json({error:'Sign in required'},401);
-    const body=await req.json();
-    if(body.action!=='search' || typeof body.query!=='string' || body.query.trim().length<3 || body.query.length>200)return json({error:'Invalid address'},400);
+    const parsed=z.object({action:z.literal('search'),query:z.string().trim().min(3).max(200)}).safeParse(await req.json());
+    if(!parsed.success)return json({error:parsed.error.flatten().fieldErrors},400);
+    const body=parsed.data;
     const key=Deno.env.get('GOOGLE_MAPS_API_KEY'),lovable=Deno.env.get('LOVABLE_API_KEY');
     if(!key || !lovable)return json({error:'Google Maps is not configured'},503);
     const response=await fetch('https://connector-gateway.lovable.dev/google_maps/places/v1/places:searchText',{

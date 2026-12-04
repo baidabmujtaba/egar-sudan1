@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import AddProperty from "@/pages/AddProperty";
 import AdminPayments from "@/components/AdminPayments";
 
@@ -17,6 +18,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => state.auth }));
 vi.mock("@/components/Navbar", () => ({ default: () => null }));
+vi.mock("@/components/property/PropertyMap", () => ({ default: () => null }));
 vi.mock("@/components/ImageUpload", () => ({ default: () => null }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: state.from, rpc: state.rpc } }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -30,15 +32,19 @@ const settings = {
   currency: "SDG",
   instructions: "Test payment instructions",
   payment_required: false,
+  payment_enabled: true,
+  payment_details_visible: true,
+  payment_methods: "Test method",
 };
 
+const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 function submission() {
-  return <MemoryRouter initialEntries={["/add-property"]}>
+  return <QueryClientProvider client={client}><MemoryRouter initialEntries={["/add-property"]}>
     <Routes>
       <Route path="/add-property" element={<AddProperty />} />
       <Route path="/register" element={<div>Sign up required</div>} />
     </Routes>
-  </MemoryRouter>;
+  </MemoryRouter></QueryClientProvider>;
 }
 
 beforeEach(() => {
@@ -56,7 +62,7 @@ beforeEach(() => {
   state.eq.mockResolvedValue({ error: null });
 });
 
-afterEach(() => { cleanup(); vi.resetAllMocks(); });
+afterEach(() => { cleanup(); client.clear(); vi.resetAllMocks(); });
 
 describe("payment settings access", () => {
   it("redirects visitors without requesting payment settings", async () => {
@@ -84,7 +90,7 @@ describe("payment settings access", () => {
     state.auth.user = { id: "test-member" };
     render(submission());
     await screen.findByText("Test payment instructions");
-    expect(screen.getByText("الدفع عبر Test bank")).toBeInTheDocument();
+    expect(screen.getByText("Test method — Test bank")).toBeInTheDocument();
     expect(screen.getByText("TEST-ACCOUNT")).toBeInTheDocument();
     expect(screen.getByText("صورة إشعار الدفع (اختياري)")).toBeInTheDocument();
     expect(state.rpc).toHaveBeenCalledExactlyOnceWith("get_listing_payment_instructions");
@@ -130,6 +136,9 @@ describe("payment settings access", () => {
       currency: settings.currency,
       instructions: settings.instructions,
       payment_required: settings.payment_required,
+      payment_enabled: true,
+      payment_details_visible: true,
+      payment_methods: "Test method",
     });
   });
 });
