@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import SpecificationInputs from "@/components/property/SpecificationInputs";
 import PropertyMap, { type MapLocation } from "@/components/property/PropertyMap";
-import { paymentIsVisible, receiptIsRequired, specificationPayload } from "@/lib/property-features";
+import { googleMapsUrl, paymentIsVisible, receiptIsRequired, specificationPayload } from "@/lib/property-features";
 import ImageUpload from "@/components/ImageUpload";
 import Navbar from "@/components/Navbar";
 import { toast } from "sonner";
@@ -32,6 +32,7 @@ export default function AddProperty() {
     return () => { if (videoPreview) URL.revokeObjectURL(videoPreview); };
   }, [videoPreview]);
   const [specs, setSpecs] = useState<Record<string,string>>({});
+  const [locationUrl, setLocationUrl] = useState("");
   const [mapLocation, setMapLocation] = useState<MapLocation>({latitude:null,longitude:null,formatted_address:""});
   const { data: pay = null } = useQuery({
     queryKey: ["listing-payment-instructions", user?.id],
@@ -66,6 +67,9 @@ export default function AddProperty() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return toast.error("يجب تسجيل الدخول أولاً");
+    const sharedLocation = locationUrl.trim() ? googleMapsUrl(locationUrl) : null;
+    if (locationUrl.trim() && !sharedLocation) return toast.error("أدخل رابطًا صحيحًا من خرائط Google");
+    if (!form.location.trim() && !sharedLocation) return toast.error("أدخل الموقع أو رابط خرائط Google");
     if (images.length < 5 && !video) {
       return toast.error("يجب رفع 5 صور على الأقل أو فيديو واحد للعقار");
     }
@@ -91,9 +95,10 @@ export default function AddProperty() {
         .insert({
           ...specifications,
           ...mapLocation,
+          formatted_address: sharedLocation || mapLocation.formatted_address,
           title: form.title,
           price: Number(form.price),
-          location: form.location,
+          location: form.location.trim() || sharedLocation || "",
           description: form.description,
           phone_number: form.phone_number,
           property_type: form.property_type,
@@ -158,7 +163,11 @@ export default function AddProperty() {
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">الموقع</label>
-                <Input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} required />
+                <Input aria-label="الموقع" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} required={!locationUrl.trim()} />
+              </div>
+              <div>
+                <label htmlFor="property-location-url" className="block text-sm font-medium mb-1">رابط الموقع في خرائط Google (اختياري)</label>
+                <Input id="property-location-url" type="url" dir="ltr" placeholder="https://maps.app.goo.gl/..." value={locationUrl} onChange={(e) => setLocationUrl(e.target.value)} />
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">نوع العقار</label>
@@ -194,7 +203,7 @@ export default function AddProperty() {
                 <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} />
               </div>
               <SpecificationInputs value={specs} onChange={setSpecs} />
-              <PropertyMap editable value={mapLocation} location={form.location} onChange={setMapLocation} />
+              <PropertyMap editable value={mapLocation} location={locationUrl.trim() || form.location} onChange={setMapLocation} />
               <ImageUpload files={images} onChange={setImages} maxFiles={10} />
               <p className="text-xs text-muted-foreground -mt-2">
                 الحد الأدنى: 5 صور أو فيديو واحد على الأقل

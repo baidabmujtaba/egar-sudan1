@@ -11,4 +11,5 @@
 - Keep full payment settings admin-only in database policies and load the single current payment instruction through an authenticated, fixed-column RPC after sign-in resolves; this preserves submitter payments without exposing all settings or changing admin-only writes.- Gate review creation on owner/admin-confirmed rental records plus tenant role in database policy; public reviews and rating averages come from fixed-column RPCs scoped to approved properties.
 - Keep owner verification admin-controlled by a database trigger on owner_profiles; owners edit only bio/photo.
 - Google Maps address search runs only in the authenticated property-location function; the browser key only renders maps, with a google.com/maps link fallback.
+- Optional Google Maps share URLs use the existing formatted_address column and a validated HTTPS Maps-only outbound link; no URL resolving or extra Maps requests are needed.
 - Payment visibility requires both payment_enabled and payment_details_visible; submit forms poll the scoped instruction RPC so admin changes reflect without reloads.

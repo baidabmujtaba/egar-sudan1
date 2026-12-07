@@ -23,7 +23,21 @@ export function specificationPayload(values: Record<string, string>): Specificat
   }
   return result;
 }
+export function googleMapsUrl(value: string): string | null {
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
+    const host = url.hostname;
+    const allowed = (host === 'maps.app.goo.gl') ||
+      (host === 'goo.gl' && url.pathname.startsWith('/maps/')) ||
+      ((host === 'www.google.com' || host === 'google.com') && /^\/maps(?:\/|$)/.test(url.pathname)) ||
+      host === 'maps.google.com';
+    return allowed ? url.href : null;
+  } catch { return null; }
+}
 export function mapsLink(latitude?: number | null, longitude?: number | null, location = '') {
+  const sharedUrl = googleMapsUrl(location);
+  if (sharedUrl) return sharedUrl;
   const valid = latitude != null && longitude != null && Number.isFinite(latitude) && Number.isFinite(longitude) && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180;
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(valid ? `${latitude},${longitude}` : location)}`;
 }
