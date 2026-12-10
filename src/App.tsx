@@ -9,6 +9,7 @@ import Index from "./pages/Index";
 import FloatingSupport from "@/components/FloatingSupport";
 import MobileNavigation from "@/components/MobileNavigation";
 import FixedAddProperty from "@/components/FixedAddProperty";
+import WhatsAppGroupInvite from "@/components/WhatsAppGroupInvite";
 
 const Login = lazy(() => import("./pages/Login"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback"));
@@ -66,6 +67,7 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
+          <WhatsAppGroupInvite />
           <FloatingSupport />
           <FixedAddProperty />
           <MobileNavigation />

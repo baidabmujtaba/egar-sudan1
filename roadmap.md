@@ -18,6 +18,10 @@
 - [x] Remove commercial/office filters, replace the general property category with buildings and give every category a colorful illustrative icon.
 - [x] Verify category and search filtering, cross-page switching and mobile/desktop presentation; 33 tests passed and real listing searches returned exact matches without runtime errors.
 
+## WhatsApp community invitation
+- [x] Show the WhatsApp group invitation after successful password and social sign-in and account creation.
+- [x] Verify the exact invitation link, dismissal, and mobile/desktop presentation.
+
 ## Account sign-in updates
 - [x] Remove role selection at signup while preserving existing profiles and roles.
 - [x] Enable Google and Apple and add matching buttons to login/signup with safe authenticated return navigation.

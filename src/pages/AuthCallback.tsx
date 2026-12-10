@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
 import { authReturnKey, safeAuthReturn } from "@/lib/auth-return";
+import { requestWhatsAppGroupInvite } from "@/lib/whatsapp-invite";
 
 export default function AuthCallback() {
   const navigate = useNavigate();
@@ -17,6 +18,7 @@ export default function AuthCallback() {
       completed = true;
       const destination = safeAuthReturn(sessionStorage.getItem(authReturnKey));
       sessionStorage.removeItem(authReturnKey);
+      requestWhatsAppGroupInvite();
       navigate(destination, { replace: true });
     };
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {

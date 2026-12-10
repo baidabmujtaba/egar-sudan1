@@ -3,6 +3,7 @@ import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { AuthContext } from "./auth-context";
+import { requestWhatsAppGroupInvite } from "@/lib/whatsapp-invite";
 
 export { useAuth } from "./auth-context";
 
@@ -60,6 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
     });
     if (error) throw error;
+    requestWhatsAppGroupInvite();
   };
 
   const signIn = async (phone: string, password: string) => {
@@ -68,6 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       password,
     });
     if (error) throw error;
+    requestWhatsAppGroupInvite();
   };
 
   const signOut = async () => {
